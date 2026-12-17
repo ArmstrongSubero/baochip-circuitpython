@@ -2,7 +2,9 @@
 
 Armstrong Subero
 
-A CircuitPython port for the Dabao board and its Baochip 1x. The REPL runs on the board's own USB port, CIRCUITPY shows up as a USB drive, and the header pins work through the usual digitalio, busio, pwmio and analogio modules. SHA, HMAC and AES run on the chip's crypto hardware, and the BIO cores can be programmed in Python straight from code.py.
+A CircuitPython port for the Dabao board and its Baochip 1x. The REPL runs on the board's own USB port, CIRCUITPY shows up as a USB drive, and the header pins work through the usual digitalio, busio, pwmio and analogio modules. 
+
+SHA, HMAC and AES run on the chip's crypto hardware, and the BIO cores can be programmed in Python straight from code.py.
 
 This folder is ports/baochip of a CircuitPython tree, and nothing outside it is changed. It is built on CircuitPython 11.0.0 and is in beta.
 
@@ -198,8 +200,6 @@ USB runs on CircuitPython's TinyUSB with the Corigine UDC driver by Andrew Leech
 The interrupt dispatch in peripherals/irq.c is adapted from the same MicroPython port, and usb/msc_device_nostall.c is TinyUSB's mass storage class with the endpoint stalls removed. 
 
 The BIO and the Baochip 1x are bunnie Huang's designs.
-
-
 
 ## License
 
