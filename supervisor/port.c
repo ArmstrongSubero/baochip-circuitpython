@@ -17,6 +17,10 @@
 #include "common-hal/pwmio/PWMOut.h"
 #endif
 
+#if BAOCHIP_BIO
+#include "common-hal/baobio/Core.h"
+#endif
+
 void baochip_i2c_reset(void);
 void baochip_spi_reset(void);
 
@@ -56,6 +60,9 @@ void reset_port(void) {
     #endif
     #if CIRCUITPY_PWMIO
     baochip_pwmout_reset();
+    #endif
+    #if BAOCHIP_BIO
+    baochip_bio_reset();
     #endif
     reset_all_pins();
 }
@@ -114,10 +121,30 @@ uint64_t port_get_raw_ticks(uint8_t *subticks) {
     return ms_to_ticks(millis(), subticks);
 }
 
+// The supervisor tick is polled from the background task, since the SDK
+// millisecond count has no interrupt to hang it on. It runs displayio's
+// automatic refresh.
+static bool tick_enabled;
+static uint64_t tick_last_ms;
+
 void port_enable_tick(void) {
+    tick_last_ms = millis();
+    tick_enabled = true;
 }
 
 void port_disable_tick(void) {
+    tick_enabled = false;
+}
+
+void baochip_tick_poll(void) {
+    if (!tick_enabled) {
+        return;
+    }
+    uint64_t now = millis();
+    if (now != tick_last_ms) {
+        tick_last_ms = now;
+        supervisor_tick();
+    }
 }
 
 // No timer interrupt, so sleeping is a busy wait.

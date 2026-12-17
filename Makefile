@@ -44,6 +44,8 @@ INC += \
 	-I$(SDK)/src/bao1x/hardware_irq/include \
 	-I$(SDK)/src/bao1x/hardware_rram/include \
 	-I$(SDK)/src/bao1x/hardware_reset/include \
+	-I$(SDK)/src/bao1x/hardware_bio/include \
+	-I$(SDK)/src/bao1x/hardware_bio_usbh/include \
 	-I$(SDK)/src/boards/include \
 	-I$(SDK)/src/sevs
 
@@ -94,6 +96,11 @@ SRC_SDK = \
 	$(SDK)/src/common/bao_stdlib/forbidden.c \
 	$(SDK)/src/sevs/sevs_assert_target.c
 
+ifeq ($(BAOCHIP_BIO),1)
+SRC_SDK += $(SDK)/src/bao1x/hardware_bio/bio.c
+SRC_SDK += $(SDK)/src/bao1x/hardware_bio_usbh/bio_usbh.c
+endif
+
 SDK_CFLAGS = $(ARCH_FLAGS) -Os -g -ffreestanding -fno-tree-loop-distribute-patterns \
 	-ffunction-sections -fdata-sections -Wall $(INC)
 
@@ -127,6 +134,12 @@ $(BUILD)/sdk/%.o: $(SDK)/src/bao1x/hardware_rram/%.c | $(BUILD)/sdk
 $(BUILD)/sdk/%.o: $(SDK)/src/bao1x/hardware_sha/%.c | $(BUILD)/sdk
 	$(STEPECHO) "SDK $<"
 	$(Q)$(CC) $(SDK_CFLAGS) -c -o $@ $<
+$(BUILD)/sdk/%.o: $(SDK)/src/bao1x/hardware_bio/%.c | $(BUILD)/sdk
+	$(STEPECHO) "SDK $<"
+	$(Q)$(CC) $(SDK_CFLAGS) -c -o $@ $<
+$(BUILD)/sdk/%.o: $(SDK)/src/bao1x/hardware_bio_usbh/%.c | $(BUILD)/sdk
+	$(STEPECHO) "SDK $<"
+	$(Q)$(CC) $(SDK_CFLAGS) -c -o $@ $<
 $(BUILD)/sdk/%.o: $(SDK)/src/bao1x/hardware_aes/%.c | $(BUILD)/sdk
 	$(STEPECHO) "SDK $<"
 	$(Q)$(CC) $(SDK_CFLAGS) -c -o $@ $<
@@ -151,10 +164,26 @@ SRC_C += \
 	peripherals/irq.c \
 	bindings/baochip/__init__.c \
 	bindings/baosec/__init__.c \
+	supervisor/rram_user.c \
+	supervisor/keys.c \
 	usb/corigine/dcd_corigine_udc.c \
 	shared/runtime/gchelper_native.c
 
 SRC_S += shared/runtime/gchelper_rv32i.s
+
+# baobio drives the BIO coprocessor through the SDK driver.
+CFLAGS += -DBAOCHIP_BIO=$(BAOCHIP_BIO)
+
+# baovga is VGA and a PS/2 keyboard on the BIO. It needs baobio.
+CFLAGS += -DBAOCHIP_VGA=$(BAOCHIP_VGA)
+ifeq ($(BAOCHIP_VGA),1)
+SRC_C += bindings/baovga/__init__.c common-hal/baovga/Framebuffer.c common-hal/baovga/Keyboard.c
+endif
+ifeq ($(BAOCHIP_BIO),1)
+SRC_C += bindings/baobio/__init__.c common-hal/baobio/Core.c common-hal/baobio/Memory.c
+# baousb is a low speed USB keyboard on one BIO core.
+SRC_C += bindings/baousb/__init__.c common-hal/baousb/Keyboard.c
+endif
 
 # The stock MSC class stalls endpoints, which the Corigine UDC does not
 # handle. The port's copy never does.

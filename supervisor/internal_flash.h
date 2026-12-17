@@ -16,7 +16,7 @@
 #define INTERNAL_FLASH_FILESYSTEM_SIZE        (512 * 1024)
 #define INTERNAL_FLASH_FILESYSTEM_NUM_BLOCKS  (INTERNAL_FLASH_FILESYSTEM_SIZE / FILESYSTEM_BLOCK_SIZE)
 
-// Saved copy: one header page, then the disk image.
+// Saved copy, one header page and then the disk image.
 #define BAOCHIP_STORE_BASE      0x60160000u
 #define BAOCHIP_STORE_PAGE      32u
 #define BAOCHIP_STORE_DATA      (BAOCHIP_STORE_BASE + BAOCHIP_STORE_PAGE)
@@ -29,7 +29,7 @@ int32_t baochip_store_save(int32_t max_pages);
 // Number of pages that differ between the disk and the saved copy.
 int32_t baochip_store_pending(void);
 
-// One soak round: write a pattern to every page and read it back.
+// One soak round writes a pattern to every page and reads it back.
 int32_t baochip_store_soak_round(uint32_t round, uint32_t *write_errors, uint32_t *verify_errors);
 
 // Checksum of the RRAM outside the store.

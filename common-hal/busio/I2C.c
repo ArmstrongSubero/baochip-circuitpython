@@ -14,7 +14,7 @@
 #include "hardware/gpio.h"
 #include "hardware/i2c.h"
 
-// I2C0: SCL on PB11, SDA on PB12.
+// I2C0 with SCL on PB11 and SDA on PB12.
 #define I2C_INSTANCE    0
 
 static bool i2c_in_use;
@@ -49,6 +49,20 @@ bool common_hal_busio_i2c_deinited(busio_i2c_obj_t *self) {
 
 void common_hal_busio_i2c_mark_deinit(busio_i2c_obj_t *self) {
     self->sda = NULL;
+}
+
+// A display that outlives the program takes its bus along.
+bool common_hal_busio_i2c_is_moveable(busio_i2c_obj_t *self) {
+    return !common_hal_busio_i2c_deinited(self) && !self->has_lock;
+}
+
+bool common_hal_busio_i2c_move(busio_i2c_obj_t *self, busio_i2c_obj_t *destination) {
+    if (!common_hal_busio_i2c_is_moveable(self)) {
+        return false;
+    }
+    *destination = *self;
+    common_hal_busio_i2c_mark_deinit(self);
+    return true;
 }
 
 void common_hal_busio_i2c_deinit(busio_i2c_obj_t *self) {

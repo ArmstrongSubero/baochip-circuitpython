@@ -13,6 +13,7 @@
 
 #include "supervisor/filesystem.h"
 #include "supervisor/internal_flash.h"
+#include "supervisor/rram_user.h"
 
 //| """Baochip-1x specific functions
 //|
@@ -115,11 +116,40 @@ static mp_obj_t baochip_soak(mp_obj_t rounds_in) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(baochip_soak_obj, baochip_soak);
 
+//| def format_saves() -> None:
+//|     """Make a fresh, empty file system on the ``/saves`` drive and mount
+//|     it. Everything on ``/saves`` is lost.
+//|
+//|     ``/saves`` is 1.79 MB of RRAM that code can read and write with
+//|     ``open()``. It keeps its files through reset and power off, and the
+//|     PC does not see it. A board that has never been formatted has no
+//|     ``/saves`` until this is called once."""
+//|     ...
+//|
+static mp_obj_t baochip_format_saves(void) {
+    if (!baochip_saves_format()) {
+        mp_raise_OSError(MP_EIO);
+    }
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_0(baochip_format_saves_obj, baochip_format_saves);
+
+//| def saves_mounted() -> bool:
+//|     """True when ``/saves`` holds a file system and is mounted."""
+//|     ...
+//|
+static mp_obj_t baochip_saves_is_mounted(void) {
+    return mp_obj_new_bool(baochip_saves_mount());
+}
+static MP_DEFINE_CONST_FUN_OBJ_0(baochip_saves_mounted_obj, baochip_saves_is_mounted);
+
 static const mp_rom_map_elem_t baochip_module_globals_table[] = {
     { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_baochip) },
     { MP_ROM_QSTR(MP_QSTR_save), MP_ROM_PTR(&baochip_save_obj) },
     { MP_ROM_QSTR(MP_QSTR_pending), MP_ROM_PTR(&baochip_pending_obj) },
     { MP_ROM_QSTR(MP_QSTR_soak), MP_ROM_PTR(&baochip_soak_obj) },
+    { MP_ROM_QSTR(MP_QSTR_format_saves), MP_ROM_PTR(&baochip_format_saves_obj) },
+    { MP_ROM_QSTR(MP_QSTR_saves_mounted), MP_ROM_PTR(&baochip_saves_mounted_obj) },
 };
 static MP_DEFINE_CONST_DICT(baochip_module_globals, baochip_module_globals_table);
 

@@ -11,6 +11,8 @@
 #include "shared-bindings/microcontroller/__init__.h"
 #include "shared-bindings/microcontroller/Pin.h"
 #include "shared-bindings/microcontroller/Processor.h"
+#include "shared-bindings/nvm/ByteArray.h"
+#include "supervisor/rram_user.h"
 #include "supervisor/port.h"
 #include "supervisor/shared/safe_mode.h"
 
@@ -99,3 +101,15 @@ static const mp_rom_map_elem_t mcu_pin_global_dict_table[] = {
     { MP_ROM_QSTR(MP_QSTR_PC15), MP_ROM_PTR(&pin_PC15) },
 };
 MP_DEFINE_CONST_DICT(mcu_pin_globals, mcu_pin_global_dict_table);
+
+_Static_assert(CIRCUITPY_INTERNAL_NVM_START_ADDR == BAOCHIP_NVM_BASE, "nvm address matches the RRAM layout");
+_Static_assert(CIRCUITPY_INTERNAL_NVM_SIZE == BAOCHIP_NVM_SIZE, "nvm size matches the RRAM layout");
+
+// The singleton nvm.ByteArray object.
+const nvm_bytearray_obj_t common_hal_mcu_nvm_obj = {
+    .base = {
+        .type = &nvm_bytearray_type,
+    },
+    .len = CIRCUITPY_INTERNAL_NVM_SIZE,
+    .start_address = (uint8_t *)(CIRCUITPY_INTERNAL_NVM_START_ADDR),
+};

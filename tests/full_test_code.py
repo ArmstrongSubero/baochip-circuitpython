@@ -1,15 +1,11 @@
 # Dabao CircuitPython full test
 #
-# Four jumpers and nothing else:
-#   PB1  to PB4    digitalio and pwmio
-#   PB14 to PB13   busio.UART
-#   PC1  to PC2    busio.SPI
-#   PC8  to PC9    analogio
-# Leave PB11 and PB12 (I2C) empty. Save as code.py.
+# Jumpers PB1 to PB4, PB14 to PB13, PC1 to PC2 and PC8 to PC9.
+# Leave PB11 and PB12 empty. Save as code.py.
 
 import gc, sys, time, binascii, hashlib, aesio, baosec
 
-# ---------------------------------------------------------------- software
+# software
 
 def t_array():
     import array
@@ -201,7 +197,7 @@ SOFTWARE = [("array", t_array), ("binascii", t_binascii), ("collections", t_coll
          ("adafruit_motor", t_motor), ("adafruit_register and adafruit_bus_device", t_register)]
 
 
-# ---------------------------------------------------------------- security
+# security
 
 def hx(b):
     return binascii.hexlify(b).decode()
@@ -432,7 +428,7 @@ SECURITY = [
   ('two AES objects in turn', lambda: two(), '12a3b94d8bbe6f6768cf95a86c2d2b8f42d698be432763490dc8cb2e646f2532deb71ec6aacfe5dfa29839354636a5b7627fb51dd93ecfa4c2d7680856f7b4882ef534465642115edc9c65bb95b2953658a6fbe0b8a3bb904ebff5e81037487ccfd68478410ba7f194db1668dcab1aa2761f'),
 ]
 
-# ---------------------------------------------------------------- hardware
+# hardware
 
 def h_identity():
     import board, microcontroller
@@ -748,7 +744,7 @@ HARDWARE = [
 ]
 
 
-# ------------------------------------------------------------------ runner
+# runner
 
 total = 0
 failed = 0

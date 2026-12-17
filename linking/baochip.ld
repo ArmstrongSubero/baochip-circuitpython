@@ -1,24 +1,11 @@
 /*
- * baochip.ld: CircuitPython on the Baochip-1x
+ * CircuitPython on the Baochip 1x
  *
  * Copyright (c) 2026 Armstrong Subero
  * SPDX-License-Identifier: MIT
  *
- * Derived from the Dabao SDK's bao1x.ld. The memory map, the region
- * bounds and every build check are kept. What changes is the SRAM layout:
- * the main stack grows to 32 KB for the VM, and the space between .bss and
- * the crash record becomes the CircuitPython heap.
- *
- *   0x60000000  boot0            128 KB   immutable, write locked
- *   0x60020000  boot1            256 KB   signed, never written by us
- *   0x60060000  program          1 MB     this image
- *   0x60160000  runtime storage           rram_write() at run time
- *   0x603DA000  one-way counters          security, never touch
- *   0x603E0000  data slots                security, never touch
- *
- *   0x61000000  SRAM             2 MB     .data, .bss, heap, stacks
- *   0x50000000  IFRAM0           128 KB   DMA buffers, top 4 KB reserved
- *   0x50020000  IFRAM1           128 KB   DMA buffers
+ * Derived from the Dabao SDK's bao1x.ld, with a 32 KB main stack and the
+ * space above .bss as the CircuitPython heap.
  */
 
 ENTRY(_start)
@@ -54,7 +41,7 @@ SECTIONS
 {
     .text : ALIGN(4)
     {
-        *(.text.start)
+        KEEP(*crt0.o(.text.start))
         *(.text .text.*)
         *(.rodata .rodata.*)
         *(.srodata .srodata.*)
@@ -142,6 +129,8 @@ SECTIONS
 
     ASSERT(_image_end <= _program_end,
         "Program too large: the image runs past 0x60160000 into runtime storage.")
+    ASSERT(_start == ORIGIN(RRAM),
+        "The startup code is not first in the image. boot1 jumps to 0x60060300.")
     ASSERT(ADDR(.text) >= _program_start,
         "Code is placed below 0x60060000, which is the boot0 and boot1 region.")
     ASSERT(_data_lma >= _program_start,

@@ -16,7 +16,7 @@
 
 #include "peripherals/console_uart.h"
 
-// UART2: TX on PB14, RX on PB13.
+// UART2 with TX on PB14 and RX on PB13.
 
 void common_hal_busio_uart_construct(busio_uart_obj_t *self,
     const mcu_pin_obj_t *tx, const mcu_pin_obj_t *rx,

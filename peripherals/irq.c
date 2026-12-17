@@ -5,10 +5,9 @@
 //
 // SPDX-License-Identifier: MIT
 
-// Interrupt dispatch, used in place of the SDK's irq.c with the same API
-// (hardware/irq.h). Adapted from baochip_irq.c in the MicroPython Baochip
-// port by Andrew Leech. The handler runs before EV_PENDING is cleared,
-// which the USB controller needs.
+// Interrupt dispatch with the SDK's hardware/irq.h API, adapted from
+// baochip_irq.c in the MicroPython Baochip port by Andrew Leech. The
+// handler runs before EV_PENDING is cleared, as the USB controller needs.
 
 #include <stdint.h>
 #include <stddef.h>
@@ -153,7 +152,7 @@ void trap_dispatch(void) {
         return;
     }
 
-    // Anything else: report on UART2 and halt.
+    // Anything else is reported on UART2 and halts.
     uart_init(BAO_DEFAULT_UART, 115200);
     fault_puts("\r\n*** TRAP ***\r\n");
     fault_put_hex("  mcause=", mcause);

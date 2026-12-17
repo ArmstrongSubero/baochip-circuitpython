@@ -17,7 +17,7 @@
 #include "hardware/spi.h"
 #include "hardware/uart.h"
 
-// SPI2: SCK on PC0, MOSI on PC1, MISO on PC2. Chip select is any GPIO.
+// SPI2 with SCK on PC0, MOSI on PC1 and MISO on PC2. Chip select is any GPIO.
 #define SPI_INSTANCE    2
 #define SPI_CHUNK       256
 
@@ -82,6 +82,20 @@ bool common_hal_busio_spi_deinited(busio_spi_obj_t *self) {
 
 void common_hal_busio_spi_mark_deinit(busio_spi_obj_t *self) {
     self->clock = NULL;
+}
+
+// A display that outlives the program takes its bus along.
+bool common_hal_busio_spi_is_moveable(busio_spi_obj_t *self) {
+    return !common_hal_busio_spi_deinited(self) && !self->has_lock;
+}
+
+bool common_hal_busio_spi_move(busio_spi_obj_t *self, busio_spi_obj_t *destination) {
+    if (!common_hal_busio_spi_is_moveable(self)) {
+        return false;
+    }
+    *destination = *self;
+    common_hal_busio_spi_mark_deinit(self);
+    return true;
 }
 
 void common_hal_busio_spi_deinit(busio_spi_obj_t *self) {

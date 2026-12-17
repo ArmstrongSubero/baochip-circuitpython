@@ -9,6 +9,16 @@
 #include "py/runtime.h"
 #include "shared-bindings/hashlib/Hash.h"
 
+// A digest size of zero marks a hash that has been closed.
+bool common_hal_hashlib_hash_deinited(hashlib_hash_obj_t *self) {
+    return self->digest_size == 0;
+}
+
+void common_hal_hashlib_hash_deinit(hashlib_hash_obj_t *self) {
+    memset(&self->stream, 0, sizeof(self->stream));
+    self->digest_size = 0;
+}
+
 void common_hal_hashlib_hash_update(hashlib_hash_obj_t *self, const uint8_t *data, size_t datalen) {
     if (datalen == 0) {
         return;

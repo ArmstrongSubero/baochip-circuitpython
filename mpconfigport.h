@@ -11,6 +11,10 @@
 #define MICROPY_PY_SYS_PLATFORM             "Baochip-1x"
 #define CIRCUITPY_DEFAULT_STACK_SIZE        (24 * 1024)
 #define CIRCUITPY_PROCESSOR_COUNT           (1)
+
+// microcontroller.nvm, in RRAM runtime storage. See supervisor/rram_user.h.
+#define CIRCUITPY_INTERNAL_NVM_START_ADDR   (0x601E1000)
+#define CIRCUITPY_INTERNAL_NVM_SIZE         (0x2E000)
 #define MICROPY_USE_INTERNAL_PRINTF         (1)
 
 #define CIRCUITPY_USB_DEVICE_HIGH_SPEED     (1)

@@ -103,6 +103,11 @@ void common_hal_never_reset_pin(const mcu_pin_obj_t *pin) {
     never_reset_pins[pin->port] |= (1u << pin->number);
 }
 
+// Undo common_hal_never_reset_pin, for a pin that is being given back.
+void baochip_pin_allow_reset(const mcu_pin_obj_t *pin) {
+    never_reset_pins[pin->port] &= ~(1u << pin->number);
+}
+
 void claim_pin(const mcu_pin_obj_t *pin) {
     claimed_pins[pin->port] |= (1u << pin->number);
 }
