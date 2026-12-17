@@ -8,6 +8,26 @@ SHA, HMAC and AES run on the chip's crypto hardware, and the BIO cores can be pr
 
 This folder is ports/baochip of a CircuitPython tree, and nothing outside it is changed. It is built on CircuitPython 11.0.0 and is in beta.
 
+
+
+Use the installer from the readme for a quick install on Dabao board and the port works best with Rovari Circuit Studio which has been tailored to take advantage of the feaures of the Dabao:
+
+[RV Systems Studio - The Complete RISC-V IDE](https://rvembedded.com/products/rovari-studio/)
+
+
+
+In order to help people new to Dabao with CircuitPython, there is a free to read online book CircuitPYthon labs, which was also written against Dabao, Rovari Studio and CircuitPython 11: 
+
+[CircuitPython Labs](https://rvembedded.com/products/circuitpython-labs/)
+
+
+
+If you prefer an offline copy or you want to support my work, pick up a copy of the expanded edition which includes several bonus items and is the recommended guide if you're new to CircuitPython on the Dabao: 
+
+[CircuitPython Labs (Expanded Edition) - Payhip](https://payhip.com/b/MIPcG)
+
+
+
 ## What works
 
 * digitalio on every header pin, with pull ups only since the chip has no pull downs
